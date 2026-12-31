@@ -13,7 +13,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const rad=x=>x*Math.PI/180;
 function offset(lon,lat,east,north){return [lon+east/(111320*Math.cos(rad(lat))),lat+north/111132]}
 const home={lat:35.248,lon:136.8696,alt:310,bearing:10,pitch:60};
-let pose={...home}, ready=false, direction=1, tour=false, tourIndex=0, flight=null, theme='day', labels=true, aerial=false, active=-1, noticeTimer, errorCount=0;
+let pose={...home}, ready=false, direction=1, tour=false, tourIndex=0, flight=null, labels=true, aerial=false, active=-1, noticeTimer, errorCount=0;
 const keys=new Set();
 let software, map, markerList=[], refresh=0, lastTime=0, speed=0;
 function toast(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3500)}
@@ -27,7 +27,7 @@ function updateHUD(){
 }
 function setPose(){
  if(!ready)return;
- if(software){software.render(pose,theme,aerial,labels,landmarks);updateHUD();return;}
+ if(software){software.render(pose,'day',aerial,labels,landmarks);updateHUD();return;}
  const range=pose.alt*Math.tan(rad(pose.pitch));
  const [lon,lat]=offset(pose.lon,pose.lat,range*Math.sin(rad(pose.bearing)),range*Math.cos(rad(pose.bearing)));
  try{
@@ -51,14 +51,9 @@ function flyToPlace(i,auto=false){
  selectPlace(i);
 }
 function startTour(){if(!ready)return toast('地図の読み込みをお待ちください');if(tour){cancelFlight();return;}tour=true;tourIndex=active<0?0:(active+1)%landmarks.length;$('tour').textContent='■ 自動遊覧を停止';$('tour').classList.add('running');flyToPlace(tourIndex,true)}
-function setTheme(t){
- theme=t;document.querySelectorAll('#times button').forEach(b=>b.classList.toggle('active',b.dataset.theme===t));
- $('skyTint').style.background=t==='dusk'?'rgba(222,132,91,.38)':t==='night'?'rgba(23,47,85,.58)':'transparent';
- if(!ready)return;
- if(software){setPose();return;}
- const b=t==='night'?'#71829d':t==='dusk'?'#dfc2a7':'#d9d4c6';
- if(map.getLayer('building-3d'))map.setPaintProperty('building-3d','fill-extrusion-color',b);
- if(typeof map.setLight==='function')map.setLight({anchor:'map',color:t==='night'?'#acc7ff':t==='dusk'?'#ffbd89':'#ffffff',intensity:t==='night'?.34:.65,position:[1.2, t==='dusk'?240:145,45]});
+function setDaylight(){
+ if(map.getLayer('building-3d'))map.setPaintProperty('building-3d','fill-extrusion-color','#d9d4c6');
+ if(typeof map.setLight==='function')map.setLight({anchor:'map',color:'#ffffff',intensity:.65,position:[1.2,145,45]});
 }
 function switchAerial(){
  if(!ready)return; aerial=!aerial;
@@ -108,7 +103,13 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 });
 landmarks.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<span class="place-icon">'+p.icon+'</span><span><span class="place-title">'+p.name+'</span><span class="place-sub">'+p.sub+'</span></span><span class="go">›</span>';b.onclick=()=>flyToPlace(i);$('places').append(b)});
 $('tour').onclick=startTour;$('home').onclick=reset;$('view').onclick=switchAerial;$('labels').onclick=switchLabels;$('rateSlider').oninput=e=>$('rate').textContent=Number(e.target.value).toFixed(1)+'×';
-document.querySelectorAll('#times button').forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));
+$('flightToggle').onclick=()=>{
+ const body=$('flightBody'),collapsed=!body.hidden;
+ body.hidden=collapsed;
+ $('flightPanel').classList.toggle('is-collapsed',collapsed);
+ $('flightToggle').setAttribute('aria-expanded',String(!collapsed));
+ $('flightToggleIcon').textContent=collapsed?'＋':'−';
+};
 $('collapse').onclick=()=>{const list=$('places');list.hidden=!list.hidden;list.style.display=list.hidden?'none':'grid';$('collapse').textContent=list.hidden?'+':'−';$('collapse').setAttribute('aria-expanded',String(!list.hidden))};
 if(innerWidth<600){$('collapse').click()}
 $('retry').onclick=()=>location.reload();
@@ -146,7 +147,7 @@ try{
    const button=document.createElement('button');button.className='landmark';button.innerHTML='<span>◆</span>'+p.name;button.onclick=e=>{e.stopPropagation();flyToPlace(i)};
    markerList.push(new maplibregl.Marker({element:button,anchor:'bottom'}).setLngLat([p.lon,p.lat]).addTo(map));
   }
-  ready=true;setTheme('day');setPose();$('status').classList.add('ready');$('status').innerHTML='<i></i> 3D地図';$('loading').classList.add('done');setTimeout(()=>$('loading').hidden=true,350);
+  ready=true;setDaylight();setPose();$('status').classList.add('ready');$('status').innerHTML='<i></i> 3D地図';$('loading').classList.add('done');setTimeout(()=>$('loading').hidden=true,350);
   attachSurface(map.getCanvas());
  });
  setTimeout(()=>{if(!ready){try{map.remove()}catch{} fallback()}},18000);

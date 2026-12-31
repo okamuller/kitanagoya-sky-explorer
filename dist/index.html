@@ -8,20 +8,20 @@
 <body>
 <main id="app">
 <div id="map" aria-label="北名古屋市の3D地図"></div>
-<div id="skyTint"></div>
 <header class="top">
  <div class="brand"><span class="brand-icon" aria-hidden="true">⟡</span><div><h1>北名古屋 <span>Sky Explorer</span></h1><p>愛知県北名古屋市</p></div></div>
  <div class="top-controls"><button id="view" title="地図・航空写真の切り替え">航空写真</button><button id="labels" aria-pressed="true">地名 ON</button><button id="home" title="初期位置に戻る">リセット</button></div>
 </header>
-<section class="left panel">
- <div class="section-heading"><div><p class="eyebrow">フライト情報</p><h2 id="location">北名古屋市</h2></div><span class="live" id="status"><i></i> 読み込み中</span></div>
+<section class="left panel is-collapsed" id="flightPanel" aria-label="フライト情報">
+ <button id="flightToggle" class="flight-toggle" aria-expanded="false" aria-controls="flightBody"><span>フライト情報</span><span id="flightToggleIcon" aria-hidden="true">＋</span></button>
+ <div id="flightBody" class="flight-body" hidden>
+ <div class="section-heading"><h2 id="location">北名古屋市</h2><span class="live" id="status"><i></i> 読み込み中</span></div>
  <div class="metrics"><div><label>高度</label><strong id="alt">220</strong><span> m</span></div><div><label>仮想速度</label><strong id="speed">0</strong><span> km/h</span></div><div><label>方位</label><strong id="heading">N</strong></div></div>
  <div id="coordinates">35.25000°N 136.87300°E</div>
  <div class="rule"></div>
- <div class="section-heading"><h3>景色</h3><span class="muted small">時間帯</span></div>
- <div class="segmented" id="times"><button data-theme="day" class="active">昼</button><button data-theme="dusk">夕方</button><button data-theme="night">夜</button></div>
  <div class="section-heading speed-row"><h3>移動速度</h3><span id="rate">1.0×</span></div><input type="range" aria-label="移動速度倍率" id="rateSlider" min="0.5" max="4" step="0.5" value="1">
  <div class="rule"></div><button id="tour" class="primary">▶ 自動遊覧を開始</button>
+ </div>
 </section>
 <aside class="right panel" id="destinations">
  <div class="section-heading"><div><h2>行き先</h2><p class="muted small">タップして飛行</p></div><button class="compact" id="collapse" aria-expanded="true" aria-label="行き先一覧を開閉">−</button></div>

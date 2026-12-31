@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>北名古屋 Sky Explorer</title><meta name="description" content="北名古屋の街を空から探索する3Dフライトマップ。">
+<link rel="stylesheet" href="./vendor/maplibre-gl.css"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+<div id="map" aria-label="北名古屋市の3D地図"></div>
+<div id="skyTint"></div>
+<header class="top">
+ <div class="brand"><span class="brand-icon" aria-hidden="true">⟡</span><div><h1>北名古屋 <span>Sky Explorer</span></h1><p>愛知県北名古屋市</p></div></div>
+ <div class="top-controls"><button id="view" title="地図・航空写真の切り替え">航空写真</button><button id="labels" aria-pressed="true">地名 ON</button><button id="home" title="初期位置に戻る">リセット</button></div>
+</header>
+<section class="left panel">
+ <div class="section-heading"><div><p class="eyebrow">フライト情報</p><h2 id="location">北名古屋市</h2></div><span class="live" id="status"><i></i> 読み込み中</span></div>
+ <div class="metrics"><div><label>高度</label><strong id="alt">220</strong><span> m</span></div><div><label>仮想速度</label><strong id="speed">0</strong><span> km/h</span></div><div><label>方位</label><strong id="heading">N</strong></div></div>
+ <div id="coordinates">35.25000°N 136.87300°E</div>
+ <div class="rule"></div>
+ <div class="section-heading"><h3>景色</h3><span class="muted small">時間帯</span></div>
+ <div class="segmented" id="times"><button data-theme="day" class="active">昼</button><button data-theme="dusk">夕方</button><button data-theme="night">夜</button></div>
+ <div class="section-heading speed-row"><h3>移動速度</h3><span id="rate">1.0×</span></div><input type="range" aria-label="移動速度倍率" id="rateSlider" min="0.5" max="4" step="0.5" value="1">
+ <div class="rule"></div><button id="tour" class="primary">▶ 自動遊覧を開始</button>
+</section>
+<aside class="right panel" id="destinations">
+ <div class="section-heading"><div><h2>行き先</h2><p class="muted small">タップして飛行</p></div><button class="compact" id="collapse" aria-expanded="true" aria-label="行き先一覧を開閉">−</button></div>
+ <div class="list" id="places"></div>
+</aside>
+<div class="compass" title="方位"><span>N</span><div id="needle">▲</div></div>
+<div class="reticle" aria-hidden="true"><span></span><span></span></div>
+<footer class="bottom">
+ <section class="panel flight-controls" aria-label="飛行操作">
+  <div class="controller"><div class="keypad"><button class="key up" data-key="w" aria-label="前進">▲</button><button class="key leftkey" data-key="a" aria-label="左へ">◀</button><button class="key down" data-key="s" aria-label="後退">▼</button><button class="key rightkey" data-key="d" aria-label="右へ">▶</button></div><div class="controller-label">移動 <span>W A S D</span></div></div>
+  <div class="vertical-line"></div>
+  <div class="controller"><div class="keyrow"><button class="key" data-key="q" aria-label="下降">−</button><button class="key" data-key="e" aria-label="上昇">+</button></div><div class="controller-label">高度 <span>Q / E</span></div></div>
+  <div class="vertical-line"></div>
+  <div class="controller"><div class="keyrow"><button class="key" data-key="arrowleft" aria-label="左旋回">↶</button><button class="key" data-key="arrowright" aria-label="右旋回">↷</button></div><div class="controller-label">旋回 <span>← / →</span></div></div>
+ </section>
+ <div class="shortcuts">ドラッグで視点変更 · Shift で加速 · ホイールで高度変更</div>
+ <div class="sources">建物は簡易3D（高さ推定を含む）・地形は平面近似 <span>｜</span> <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ・ <a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener">地理院タイル</a></div>
+</footer>
+<div id="notice" role="status" hidden></div>
+<div id="loading"><div class="loader"></div><p>北名古屋の街を読み込み中</p><small>実際の地図データを取得しています</small><button id="retry" hidden>再読み込み</button></div>
+</main>
+<script src="./vendor/maplibre-gl.js"></script><script src="./software.js"></script><script src="./app.js"></script>
+</body>
+</html>

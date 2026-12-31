@@ -1,0 +1,7 @@
+{
+  "name": "kitanagoya-sky-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs", "check": "node --check dist/app.js && node --check dist/software.js" }
+}

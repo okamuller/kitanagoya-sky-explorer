@@ -1,0 +1,10 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const data=gunzipSync(readFileSync(path.join(root,'data','city-data.json.gz')));
+JSON.parse(data);
+mkdirSync(path.join(root,'dist'),{recursive:true});
+writeFileSync(path.join(root,'dist','city-data.json'),data);
+console.log('Generated dist/city-data.json ('+data.length+' bytes).');

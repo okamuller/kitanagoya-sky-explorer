@@ -13,7 +13,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const rad=x=>x*Math.PI/180;
 function offset(lon,lat,east,north){return [lon+east/(111320*Math.cos(rad(lat))),lat+north/111132]}
 const home={lat:35.248,lon:136.8696,alt:310,bearing:10,pitch:60};
-let pose={...home}, ready=false, direction=1, tour=false, tourIndex=0, flight=null, labels=true, aerial=false, active=-1, noticeTimer, errorCount=0;
+let pose={...home}, ready=false, direction=1, tour=false, tourIndex=0, flight=null, labels=true, aerial=true, active=-1, noticeTimer, errorCount=0;
 const keys=new Set();
 let software, map, markerList=[], refresh=0, lastTime=0, speed=0;
 function toast(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3500)}
@@ -137,11 +137,11 @@ try{
  map.on('load',()=>{
   map.addSource('gsi-aerial',{type:'raster',tiles:['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg'],tileSize:256,maxzoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'});
   const first=map.getLayer('building')?'building':(map.getStyle().layers.find(l=>l.type==='symbol')||{}).id;
-  map.addLayer({id:'aerial',type:'raster',source:'gsi-aerial',layout:{visibility:'none'},paint:{'raster-opacity':1}},first);
+  map.addLayer({id:'aerial',type:'raster',source:'gsi-aerial',layout:{visibility:aerial?'visible':'none'},paint:{'raster-opacity':1}},first);
   if(map.getLayer('building-3d')){
    map.setPaintProperty('building-3d','fill-extrusion-height',['max',5,['coalesce',['get','render_height'],7]]);
    map.setPaintProperty('building-3d','fill-extrusion-base',['coalesce',['get','render_min_height'],0]);
-   map.setPaintProperty('building-3d','fill-extrusion-opacity',.94);
+   map.setPaintProperty('building-3d','fill-extrusion-opacity',aerial?.7:.94);
   }
   for(const [i,p] of landmarks.entries()){
    const button=document.createElement('button');button.className='landmark';button.innerHTML='<span>◆</span>'+p.name;button.onclick=e=>{e.stopPropagation();flyToPlace(i)};
